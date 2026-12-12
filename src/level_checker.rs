@@ -85,18 +85,6 @@ mod test {
         Ok(())
     }
 }
-
-#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
-pub struct Level {
-    pub level_title: String,
-    pub level_description: String,
-    pub level_type: LevelType,
-    pub highest_score: Option<i32>,
-    pub shortest_time: Option<f32>,
-    pub commands_used: Option<i32>,
-    pub rank: Option<Rank>,
-}
-
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub enum LevelType {
     Command {
@@ -112,6 +100,24 @@ pub enum LevelType {
     },
 }
 
+impl LevelType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            LevelType::Command { checker_command: _ } => "Command",
+
+            LevelType::File {
+                target_file: _,
+                correct_content: _,
+            } => "File",
+
+            LevelType::Directory {
+                target_directory: _,
+                correct_file_tree: _,
+            } => "Directory",
+        }
+    }
+}
+
 // implicit assumption that an item with contents is a file, reguardless if empty or not this field
 // will need to be added in the json
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
@@ -125,6 +131,17 @@ pub struct DirectoryItem {
 enum ItemType {
     File,
     Directory,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub struct Level {
+    pub level_title: String,
+    pub level_description: String,
+    pub level_type: LevelType,
+    pub highest_score: Option<i32>,
+    pub shortest_time: Option<f32>,
+    pub commands_used: Option<i32>,
+    pub rank: Option<Rank>,
 }
 
 impl Level {
@@ -211,24 +228,6 @@ impl Level {
     pub fn print_essential(&self) {
         println!("{}", self.level_title.bold());
         println!("{}", self.level_description);
-    }
-}
-
-impl LevelType {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            LevelType::Command { checker_command: _ } => "Command",
-
-            LevelType::File {
-                target_file: _,
-                correct_content: _,
-            } => "File",
-
-            LevelType::Directory {
-                target_directory: _,
-                correct_file_tree: _,
-            } => "Directory",
-        }
     }
 }
 
